@@ -6,4 +6,6 @@ bin
 .classpath
 .project
 .settings
-lib/*.jar
+.gradle/
+**/lib/*.jar
+verify-weave-signatures.sh
