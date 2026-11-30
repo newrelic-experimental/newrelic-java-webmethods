@@ -12,6 +12,9 @@ import com.newrelic.api.agent.Config;
 import com.newrelic.api.agent.NewRelic;
 import com.newrelic.api.agent.TransportType;
 import com.wm.driver.comm.b2b.WmMessage;
+import com.wm.app.b2b.server.InvokeState;
+import com.wm.app.b2b.server.ProtocolInfoIf;
+import com.wm.app.b2b.server.ProtocolState;
 import com.wm.net.HttpHeader;
 import com.wm.io.comm.IMessage;
 import com.wm.lang.flow.FlowElement;
@@ -94,6 +97,21 @@ public class WebMethodsUtils implements AgentConfigListener {
 		if (header != null) {
 			HTTPHeaderWrapper wrapper = new HTTPHeaderWrapper(header);
 			NewRelic.getAgent().getTransaction().acceptDistributedTraceHeaders(TransportType.HTTP, wrapper);
+		}
+	}
+
+	public static void acceptInboundHeadersFromCurrentState() {
+		try {
+			InvokeState state = InvokeState.getCurrentState();
+			if (state != null) {
+				ProtocolInfoIf protocolInfo = state.getProtocolInfoIf();
+				if (protocolInfo instanceof ProtocolState) {
+					HttpHeader header = ((ProtocolState) protocolInfo).getRequestHeader();
+					acceptInboundHeaders(header);
+				}
+			}
+		} catch (Exception e) {
+			NewRelic.getAgent().getLogger().log(Level.FINE, "Failed to accept inbound headers from InvokeState: {0}", e.getMessage());
 		}
 	}
 
