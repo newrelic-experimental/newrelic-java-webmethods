@@ -24,6 +24,7 @@ public abstract class InvokeManager {
 			String name = serviceName != null ? serviceName.getFullName() : "UnknownService";
 
 			NewRelic.getAgent().getTransaction().setTransactionName(TransactionNamePriority.FRAMEWORK_HIGH, false, "InvokeManager", "InvokeManager", name);
+			WebMethodsUtils.acceptInboundHeadersFromCurrentState();
 		}
 		return Weaver.callOriginal();
 	}

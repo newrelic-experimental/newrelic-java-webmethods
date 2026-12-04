@@ -22,6 +22,7 @@ public class ServiceManager {
 			String name = serviceName != null ? serviceName.getFullName() : "UnknownService";
 
 			NewRelic.getAgent().getTransaction().setTransactionName(TransactionNamePriority.FRAMEWORK_HIGH, false, "ServiceManager", "ServiceManager", "Invoke", name);
+			WebMethodsUtils.acceptInboundHeadersFromCurrentState();
 		}
 
 		return Weaver.callOriginal();
